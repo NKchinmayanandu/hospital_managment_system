@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   CalendarClock,
   CheckCircle2,
@@ -22,6 +23,8 @@ export default function BedTable({
   onDeleteBed,
   busyBedId,
 }) {
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+
   return (
     <section className="panel">
       <div className="panel-toolbar">
@@ -145,20 +148,44 @@ export default function BedTable({
                           </button>
                         )}
 
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-delete"
-                          disabled={isOccupied || isBusy}
-                          title={
-                            isOccupied
-                              ? 'Cannot delete an occupied bed'
-                              : `Delete bed ${bed.bed_number}`
-                          }
-                          onClick={() => onDeleteBed(bed)}
-                        >
-                          <Trash2 size={14} />
-                          Delete
-                        </button>
+                        {confirmDeleteId === bed.id && !isOccupied ? (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-delete-confirm"
+                              disabled={isBusy}
+                              onClick={() => {
+                                setConfirmDeleteId(null);
+                                onDeleteBed(bed);
+                              }}
+                            >
+                              {isBusy ? 'Deleting...' : 'Confirm'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline"
+                              disabled={isBusy}
+                              onClick={() => setConfirmDeleteId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-delete"
+                            disabled={isOccupied || isBusy}
+                            title={
+                              isOccupied
+                                ? 'Cannot delete an occupied bed'
+                                : `Delete bed ${bed.bed_number}`
+                            }
+                            onClick={() => setConfirmDeleteId(bed.id)}
+                          >
+                            <Trash2 size={14} />
+                            Delete
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

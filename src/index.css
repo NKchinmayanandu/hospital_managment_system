@@ -285,6 +285,16 @@ select {
   border-color: var(--red-border);
 }
 
+.btn-delete-confirm {
+  background-color: var(--red);
+  color: #ffffff;
+  border-color: var(--red);
+}
+
+.btn-delete-confirm:hover:not(:disabled) {
+  background-color: #991b1b;
+}
+
 /* Alerts & Notifications */
 .toast {
   display: flex;
