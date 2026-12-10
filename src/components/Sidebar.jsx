@@ -4,8 +4,7 @@ import {
   Building2,
   LayoutDashboard,
 } from 'lucide-react';
-
-const WARDS = ['All', 'General Ward', 'ICU', 'Emergency', 'Pediatrics'];
+import { WARDS } from '../lib/constants';
 
 export default function Sidebar({ selectedWard, onSelectWard }) {
   return (
@@ -37,7 +36,7 @@ export default function Sidebar({ selectedWard, onSelectWard }) {
       <div>
         <div className="sidebar-section-label">Wards</div>
         <nav className="sidebar-nav">
-          {WARDS.filter((ward) => ward !== 'All').map((ward) => (
+          {WARDS.map((ward) => (
             <button
               key={ward}
               type="button"

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-
-const WARDS = ['General Ward', 'ICU', 'Emergency', 'Pediatrics'];
+import { WARDS } from '../lib/constants';
 
 export default function BedModal({
   mode,

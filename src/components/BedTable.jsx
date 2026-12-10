@@ -5,9 +5,7 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react';
-
-const WARD_OPTIONS = ['All', 'General Ward', 'ICU', 'Emergency', 'Pediatrics'];
-const STATUS_OPTIONS = ['All', 'available', 'occupied', 'reserved'];
+import { STATUS_FILTER_OPTIONS, WARD_FILTER_OPTIONS } from '../lib/constants';
 
 export default function BedTable({
   beds,
@@ -47,7 +45,7 @@ export default function BedTable({
             value={wardFilter}
             onChange={(e) => onWardFilterChange(e.target.value)}
           >
-            {WARD_OPTIONS.map((ward) => (
+            {WARD_FILTER_OPTIONS.map((ward) => (
               <option key={ward} value={ward}>
                 {ward === 'All' ? 'All Wards' : ward}
               </option>
@@ -60,7 +58,7 @@ export default function BedTable({
             value={statusFilter}
             onChange={(e) => onStatusFilterChange(e.target.value)}
           >
-            {STATUS_OPTIONS.map((status) => (
+            {STATUS_FILTER_OPTIONS.map((status) => (
               <option key={status} value={status}>
                 {status === 'All'
                   ? 'All Statuses'
