@@ -515,7 +515,25 @@ select {
 
 .search-input {
   padding-left: 34px;
+  padding-right: 30px;
   width: 240px;
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.search-clear:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
 }
 
 .input:focus,
@@ -631,6 +649,10 @@ select {
   text-align: center;
   color: var(--text-muted);
   font-size: 14px;
+}
+
+.empty-state-btn {
+  margin-top: 12px;
 }
 
 /* Modal */

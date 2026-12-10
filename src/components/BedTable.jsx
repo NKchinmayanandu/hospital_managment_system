@@ -5,11 +5,13 @@ import {
   Search,
   Trash2,
   UserPlus,
+  X,
 } from 'lucide-react';
 import { STATUS_FILTER_OPTIONS, WARD_FILTER_OPTIONS } from '../lib/constants';
 
 export default function BedTable({
   beds,
+  totalBeds,
   loading,
   searchQuery,
   onSearchChange,
@@ -17,6 +19,7 @@ export default function BedTable({
   onWardFilterChange,
   statusFilter,
   onStatusFilterChange,
+  onResetFilters,
   onOpenAllocate,
   onOpenReserve,
   onReleaseBed,
@@ -24,11 +27,17 @@ export default function BedTable({
   busyBedId,
 }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) ||
+    wardFilter !== 'All' ||
+    statusFilter !== 'All';
 
   return (
     <section className="panel">
       <div className="panel-toolbar">
-        <h2 className="panel-title">Bed Management ({beds.length})</h2>
+        <h2 className="panel-title">
+          Bed Management ({hasActiveFilters ? `${beds.length} of ${totalBeds}` : beds.length})
+        </h2>
 
         <div className="filters-row">
           <div className="search-box">
@@ -37,9 +46,20 @@ export default function BedTable({
               type="text"
               className="input search-input"
               placeholder="Search bed number or patient..."
+              aria-label="Search by bed number or patient name"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
             />
+            {searchQuery && (
+              <button
+                type="button"
+                className="search-clear"
+                aria-label="Clear search"
+                onClick={() => onSearchChange('')}
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
 
           <select
@@ -69,15 +89,38 @@ export default function BedTable({
               </option>
             ))}
           </select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={onResetFilters}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
 
       <div className="table-wrapper">
-        {loading ? (
+        {loading && totalBeds === 0 ? (
           <div className="empty-state">Loading beds from Supabase...</div>
         ) : beds.length === 0 ? (
           <div className="empty-state">
-            No beds match your current search or filter criteria.
+            <p>
+              {totalBeds === 0 && !hasActiveFilters
+                ? 'No beds found in the database. Click "Add Bed" to create the first bed.'
+                : 'No beds match your current search or filter criteria.'}
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm empty-state-btn"
+                onClick={onResetFilters}
+              >
+                Clear filters
+              </button>
+            )}
           </div>
         ) : (
           <table className="bed-table">

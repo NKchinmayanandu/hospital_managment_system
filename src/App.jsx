@@ -428,6 +428,7 @@ export default function App() {
 
         <BedTable
           beds={filteredBeds}
+          totalBeds={beds.length}
           loading={loading}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -435,6 +436,11 @@ export default function App() {
           onWardFilterChange={setWardFilter}
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
+          onResetFilters={() => {
+            setSearchQuery('');
+            setWardFilter('All');
+            setStatusFilter('All');
+          }}
           onOpenAllocate={(bed) => {
             setModalError('');
             setModalState({ mode: 'allocate', bed });
