@@ -24,11 +24,19 @@ src/
 │   ├── BedTable.jsx
 │   └── BedModal.jsx
 ├── lib/
+│   ├── constants.js
 │   └── supabase.js
 ├── App.jsx
 ├── main.jsx
 └── index.css
 ```
+
+## Validation & Business Rules
+
+- **Bed Number**: Required, normalized to uppercase, maximum 20 characters, and unique across all beds.
+- **Patient Name**: Required when allocating a bed, optional when reserving a bed, maximum 100 characters.
+- **Status Transitions**: Only `available` beds can be allocated or reserved; `occupied` and `reserved` beds can be released back to `available`.
+- **Delete Protection**: `occupied` beds cannot be deleted until released; deleting an `available` or `reserved` bed requires an inline confirmation click.
 
 ## Setup Instructions
 
@@ -68,8 +76,22 @@ VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 
 > Never use the Supabase `service_role` key in frontend code.
 
-### 4. Run the App
+### 4. Run & Verify the App
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
+
+Other available scripts:
+
+```bash
+npm run lint   # Check code with oxlint
+npm run build  # Build production bundle in dist/
+```
+
+### Troubleshooting
+
+- **Setup banner still visible**: Ensure `.env` has your real `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then restart `npm run dev`.
+- **Empty table or permission errors**: Confirm [`supabase.sql`](./supabase.sql) ran without errors and that Row Level Security (RLS) on `beds` is disabled or has policies permitting `anon` reads/writes for this MVP.
