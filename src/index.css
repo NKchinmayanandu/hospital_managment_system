@@ -121,6 +121,7 @@ select {
 .nav-item {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   width: 100%;
   padding: 9px 12px;
@@ -132,6 +133,27 @@ select {
   font-weight: 500;
   cursor: pointer;
   text-align: left;
+}
+
+.nav-item-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-count {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-item.active .nav-count {
+  background-color: #bae6fd;
+  color: var(--accent-hover);
 }
 
 .nav-item:hover {
@@ -438,9 +460,16 @@ select {
   color: var(--text-primary);
 }
 
+.occupancy-subtitle {
+  font-weight: 400;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 .occupancy-percent {
   font-weight: 700;
   color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-track {
@@ -455,6 +484,23 @@ select {
   height: 100%;
   background: linear-gradient(90deg, var(--teal), var(--accent));
   border-radius: 999px;
+}
+
+.progress-fill.high {
+  background: linear-gradient(90deg, #f59e0b, var(--red));
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Table Card & Controls */

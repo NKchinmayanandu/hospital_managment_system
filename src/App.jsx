@@ -104,6 +104,14 @@ export default function App() {
     return { total, available, occupied, reserved, occupancyRate };
   }, [beds]);
 
+  const wardCounts = useMemo(() => {
+    const counts = {};
+    for (const bed of beds) {
+      counts[bed.ward] = (counts[bed.ward] || 0) + 1;
+    }
+    return counts;
+  }, [beds]);
+
   const availableBeds = useMemo(
     () => beds.filter((b) => b.status === 'available'),
     [beds]
@@ -300,9 +308,18 @@ export default function App() {
     setBusyBedId(null);
   }
 
+  const isInitialLoading = loading && beds.length === 0;
+  const occupancyNumeric = Number(stats.occupancyRate);
+
   return (
     <div className="app-layout">
-      <Sidebar selectedWard={wardFilter} onSelectWard={setWardFilter} />
+      <Sidebar
+        selectedWard={wardFilter}
+        onSelectWard={setWardFilter}
+        totalBeds={beds.length}
+        wardCounts={wardCounts}
+        showCounts={!isInitialLoading}
+      />
 
       <main className="main-content">
         <header className="page-header">
@@ -320,8 +337,8 @@ export default function App() {
               onClick={fetchBeds}
               disabled={loading}
             >
-              <RefreshCw size={16} />
-              Refresh
+              <RefreshCw size={16} className={loading ? 'spin' : ''} />
+              {loading ? 'Refreshing...' : 'Refresh'}
             </button>
             <button
               type="button"
@@ -389,25 +406,25 @@ export default function App() {
         <section className="stats-grid">
           <StatCard
             label="Total Beds"
-            value={stats.total}
+            value={isInitialLoading ? '—' : stats.total}
             variant="total"
             icon={<BedDouble size={22} />}
           />
           <StatCard
             label="Available Beds"
-            value={stats.available}
+            value={isInitialLoading ? '—' : stats.available}
             variant="available"
             icon={<CheckCircle size={22} />}
           />
           <StatCard
             label="Occupied Beds"
-            value={stats.occupied}
+            value={isInitialLoading ? '—' : stats.occupied}
             variant="occupied"
             icon={<UserCheck size={22} />}
           />
           <StatCard
             label="Reserved Beds"
-            value={stats.reserved}
+            value={isInitialLoading ? '—' : stats.reserved}
             variant="reserved"
             icon={<CalendarClock size={22} />}
           />
@@ -415,12 +432,21 @@ export default function App() {
 
         <section className="occupancy-card">
           <div className="occupancy-header">
-            <span className="occupancy-title">Overall Bed Occupancy</span>
-            <span className="occupancy-percent">{stats.occupancyRate}%</span>
+            <span className="occupancy-title">
+              Overall Bed Occupancy{' '}
+              {!isInitialLoading && (
+                <span className="occupancy-subtitle">
+                  ({stats.occupied} of {stats.total} beds occupied)
+                </span>
+              )}
+            </span>
+            <span className="occupancy-percent">
+              {isInitialLoading ? '—' : `${stats.occupancyRate}%`}
+            </span>
           </div>
           <div className="progress-track">
             <div
-              className="progress-fill"
+              className={`progress-fill ${occupancyNumeric >= 85 ? 'high' : ''}`}
               style={{ width: `${stats.occupancyRate}%` }}
             />
           </div>

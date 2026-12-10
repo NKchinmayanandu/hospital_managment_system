@@ -6,7 +6,13 @@ import {
 } from 'lucide-react';
 import { WARDS } from '../lib/constants';
 
-export default function Sidebar({ selectedWard, onSelectWard }) {
+export default function Sidebar({
+  selectedWard,
+  onSelectWard,
+  totalBeds,
+  wardCounts,
+  showCounts,
+}) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -27,8 +33,11 @@ export default function Sidebar({ selectedWard, onSelectWard }) {
             className={`nav-item ${selectedWard === 'All' ? 'active' : ''}`}
             onClick={() => onSelectWard('All')}
           >
-            <LayoutDashboard size={17} />
-            All Wards
+            <span className="nav-item-label">
+              <LayoutDashboard size={17} />
+              All Wards
+            </span>
+            {showCounts && <span className="nav-count">{totalBeds}</span>}
           </button>
         </nav>
       </div>
@@ -43,8 +52,13 @@ export default function Sidebar({ selectedWard, onSelectWard }) {
               className={`nav-item ${selectedWard === ward ? 'active' : ''}`}
               onClick={() => onSelectWard(ward)}
             >
-              {ward === 'ICU' ? <BedDouble size={17} /> : <Building2 size={17} />}
-              {ward}
+              <span className="nav-item-label">
+                {ward === 'ICU' ? <BedDouble size={17} /> : <Building2 size={17} />}
+                {ward}
+              </span>
+              {showCounts && (
+                <span className="nav-count">{wardCounts[ward] || 0}</span>
+              )}
             </button>
           ))}
         </nav>
