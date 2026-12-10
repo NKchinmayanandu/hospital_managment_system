@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { WARDS } from '../lib/constants';
 
@@ -19,6 +19,16 @@ export default function BedModal({
   const [patientName, setPatientName] = useState('');
   const [validationError, setValidationError] = useState('');
 
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, submitting]);
+
   const titles = {
     add: 'Add New Bed',
     allocate: 'Allocate Bed to Patient',
@@ -33,12 +43,17 @@ export default function BedModal({
 
   function handleFormSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setValidationError('');
 
     if (mode === 'add') {
       const trimmedBedNumber = bedNumber.trim().toUpperCase();
       if (!trimmedBedNumber) {
         setValidationError('Please enter a bed number.');
+        return;
+      }
+      if (trimmedBedNumber.length > 20) {
+        setValidationError('Bed number cannot exceed 20 characters.');
         return;
       }
       onSubmit({ bedNumber: trimmedBedNumber, ward });
@@ -55,6 +70,10 @@ export default function BedModal({
       setValidationError('Please enter the patient name to allocate this bed.');
       return;
     }
+    if (trimmedPatient.length > 100) {
+      setValidationError('Patient name cannot exceed 100 characters.');
+      return;
+    }
 
     onSubmit({
       bedId: selectedBedId,
@@ -63,7 +82,12 @@ export default function BedModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div
+      className="modal-backdrop"
+      onClick={() => {
+        if (!submitting) onClose();
+      }}
+    >
       <div
         className="modal"
         role="dialog"
@@ -79,6 +103,7 @@ export default function BedModal({
             type="button"
             className="modal-close"
             aria-label="Close modal"
+            disabled={submitting}
             onClick={onClose}
           >
             <X size={18} />
@@ -102,8 +127,13 @@ export default function BedModal({
                     type="text"
                     className="input"
                     placeholder="e.g. GW-106"
+                    maxLength={20}
                     value={bedNumber}
-                    onChange={(e) => setBedNumber(e.target.value)}
+                    disabled={submitting}
+                    onChange={(e) => {
+                      setBedNumber(e.target.value);
+                      if (validationError) setValidationError('');
+                    }}
                     autoFocus
                   />
                 </div>
@@ -116,7 +146,11 @@ export default function BedModal({
                     id="ward-select"
                     className="select"
                     value={ward}
-                    onChange={(e) => setWard(e.target.value)}
+                    disabled={submitting}
+                    onChange={(e) => {
+                      setWard(e.target.value);
+                      if (validationError) setValidationError('');
+                    }}
                   >
                     {WARDS.map((item) => (
                       <option key={item} value={item}>
@@ -141,7 +175,11 @@ export default function BedModal({
                       id="available-bed-select"
                       className="select"
                       value={selectedBedId}
-                      onChange={(e) => setSelectedBedId(e.target.value)}
+                      disabled={submitting}
+                      onChange={(e) => {
+                        setSelectedBedId(e.target.value);
+                        if (validationError) setValidationError('');
+                      }}
                     >
                       {availableBeds.map((bed) => (
                         <option key={bed.id} value={bed.id}>
@@ -166,9 +204,14 @@ export default function BedModal({
                         ? 'Enter patient name (optional)'
                         : 'Enter patient full name'
                     }
+                    maxLength={100}
                     value={patientName}
-                    onChange={(e) => setPatientName(e.target.value)}
-                    autoFocus
+                    disabled={submitting || availableBeds.length === 0}
+                    onChange={(e) => {
+                      setPatientName(e.target.value);
+                      if (validationError) setValidationError('');
+                    }}
+                    autoFocus={availableBeds.length > 0}
                   />
                 </div>
               </>
