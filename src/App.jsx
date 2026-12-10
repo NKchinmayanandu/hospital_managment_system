@@ -126,6 +126,7 @@ export default function App() {
   }, [beds, searchQuery, wardFilter, statusFilter]);
 
   async function handleModalSubmit(payload) {
+    if (submitting) return;
     setModalError('');
 
     if (!isSupabaseConfigured) {
@@ -162,14 +163,16 @@ export default function App() {
 
       showNotification('success', `Bed ${payload.bedNumber} added.`);
     } else if (modalState.mode === 'allocate') {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('beds')
         .update({
           status: 'occupied',
           patient_name: payload.patientName,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', payload.bedId);
+        .eq('id', payload.bedId)
+        .eq('status', 'available')
+        .select();
 
       if (error) {
         const msg = `Could not allocate bed: ${error.message}`;
@@ -179,25 +182,45 @@ export default function App() {
         return;
       }
 
+      if (!data || data.length === 0) {
+        const msg = 'Selected bed is no longer available.';
+        setModalError(msg);
+        showNotification('error', msg);
+        setSubmitting(false);
+        await fetchBeds();
+        return;
+      }
+
       showNotification(
         'success',
         `Bed allocated to ${payload.patientName}.`
       );
     } else if (modalState.mode === 'reserve') {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('beds')
         .update({
           status: 'reserved',
           patient_name: payload.patientName,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', payload.bedId);
+        .eq('id', payload.bedId)
+        .eq('status', 'available')
+        .select();
 
       if (error) {
         const msg = `Could not reserve bed: ${error.message}`;
         setModalError(msg);
         showNotification('error', msg);
         setSubmitting(false);
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        const msg = 'Selected bed is no longer available.';
+        setModalError(msg);
+        showNotification('error', msg);
+        setSubmitting(false);
+        await fetchBeds();
         return;
       }
 
@@ -211,18 +234,32 @@ export default function App() {
   }
 
   async function handleReleaseBed(bed) {
+    if (!isSupabaseConfigured || busyBedId) return;
+    if (bed.status === 'available') {
+      showNotification('error', `Bed ${bed.bed_number} is already available.`);
+      return;
+    }
+
     setBusyBedId(bed.id);
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('beds')
       .update({
         status: 'available',
         patient_name: null,
         updated_at: new Date().toISOString(),
       })
-      .eq('id', bed.id);
+      .eq('id', bed.id)
+      .in('status', ['occupied', 'reserved'])
+      .select();
 
     if (error) {
       showNotification('error', `Failed to release bed: ${error.message}`);
+    } else if (!data || data.length === 0) {
+      showNotification(
+        'error',
+        `Bed ${bed.bed_number} was already released or removed.`
+      );
+      await fetchBeds();
     } else {
       showNotification('success', `Bed ${bed.bed_number} is now available.`);
       await fetchBeds();
@@ -231,6 +268,7 @@ export default function App() {
   }
 
   async function handleDeleteBed(bed) {
+    if (!isSupabaseConfigured || busyBedId) return;
     if (bed.status === 'occupied') {
       showNotification(
         'error',
@@ -240,10 +278,21 @@ export default function App() {
     }
 
     setBusyBedId(bed.id);
-    const { error } = await supabase.from('beds').delete().eq('id', bed.id);
+    const { data, error } = await supabase
+      .from('beds')
+      .delete()
+      .eq('id', bed.id)
+      .neq('status', 'occupied')
+      .select();
 
     if (error) {
       showNotification('error', `Failed to delete bed: ${error.message}`);
+    } else if (!data || data.length === 0) {
+      showNotification(
+        'error',
+        `Bed ${bed.bed_number} could not be deleted because it is occupied or already removed.`
+      );
+      await fetchBeds();
     } else {
       showNotification('success', `Bed ${bed.bed_number} deleted.`);
       await fetchBeds();
